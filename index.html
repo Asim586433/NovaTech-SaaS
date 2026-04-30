@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Security Audit Report — NovaTech SaaS — Q2 2025</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ── Reset & Base ───────────────────────────────── */
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #0a0f1e;
+    --surface: #111827;
+    --surface-2: #1a2236;
+    --surface-3: #222d42;
+    --border: #2a3550;
+    --accent: #00d4ff;
+    --accent-dim: rgba(0, 212, 255, 0.15);
+    --accent-glow: rgba(0, 212, 255, 0.3);
+    --red: #ff3b5c;
+    --red-dim: rgba(255, 59, 92, 0.15);
+    --amber: #ffb020;
+    --amber-dim: rgba(255, 176, 32, 0.15);
+    --green: #00e68a;
+    --green-dim: rgba(0, 230, 138, 0.15);
+    --blue: #5b8dee;
+    --blue-dim: rgba(91, 141, 238, 0.15);
+    --text-primary: #e8edf5;
+    --text-secondary: #8b95a8;
+    --text-muted: #5a6478;
+    --font-display: 'IBM Plex Mono', monospace;
+    --font-body: 'Inter', -apple-system, sans-serif;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Subtle grain overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.5'/%3E%3C/svg%3E");
+    opacity: 0.025;
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* ── Layout ──────────────────────────────────────── */
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  section {
+    margin-bottom: 48px;
+  }
+
+  /* ── Animations ──────────────────────────────────── */
+  .fade-section {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+                transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .fade-section.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @keyframes pulse-red {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(255, 59, 92, 0.5); }
+    50% { box-shadow: 0 0 0 8px rgba(255, 59, 92, 0); }
+  }
+
+  @keyframes pulse-dot {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.6); opacity: 0.4; }
+  }
+
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+
+  /* ── Header ──────────────────────────────────────── */
+  .header {
+    padding: 48px 0 40px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 48px;
+  }
+
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 24px;
+    margin-bottom: 24px;
+  }
+
+  .company-name {
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+
+  .report-title {
+    font-family: var(--font-display);
+    font-size: clamp(24px, 4vw, 34px);
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.2;
+    margin-bottom: 10px;
+  }
+
+  .meta-line {
+    font-size: 13px;
+    color: var(--text-secondary);
+    font-weight: 400;
+  }
+  .meta-line span {
+    margin: 0 8px;
+    color: var(--text-muted);
+  }
+
+  .risk-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--red-dim);
+    border: 1px solid rgba(255, 59, 92, 0.35);
+    color: var(--red);
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 700;
+    padding: 12px 22px;
+    border-radius: var(--radius);
+    animation: pulse-red 2.5s ease-in-out infinite;
+    white-space: nowrap;
+    letter-spacing: 0.5px;
+  }
+  .risk-badge .dot {
+    width: 9px;
+    height: 9px;
+    background: var(--red);
+    border-radius: 50%;
+    animation: pulse-dot 1.5s ease-in-out infinite;
+  }
+
+  .download-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 10px 20px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all 0.25s ease;
+    margin-top: 16px;
+  }
+  .download-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-dim);
+  }
+  .download-btn svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  /* ── Section Titles ──────────────────────────────── */
+  .section-label {
+    font-family: var(--font-display);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+
+  .section-title {
+    font-family: var(--font-display);
+    font-size: clamp(20px, 3vw, 26px);
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 24px;
+    line-height: 1.3;
+  }
+
+  /* ── Stat Cards ──────────────────────────────────── */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .stat-card.red::before { background: var(--red); }
+  .stat-card.amber::before { background: var(--amber); }
+  .stat-card.green::before { background: var(--green); }
+
+  .stat-label {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+
+  .stat-number {
+    font-family: var(--font-display);
+    font-size: 42px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .stat-card.red .stat-number { color: var(--red); }
+  .stat-card.amber .stat-number { color: var(--amber); }
+  .stat-card.green .stat-number { color: var(--green); }
+
+  .summary-text {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    font-size: 15px;
+    line-height: 1.75;
+    color: var(--text-secondary);
+  }
+
+  /* ── Vulnerabilities Table ───────────────────────── */
+  .table-wrapper {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .table-scroll {
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+
+  thead {
+    background: var(--surface-2);
+  }
+
+  th {
+    font-family: var(--font-display);
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--text-muted);
+    padding: 14px 16px;
+    text-align: left;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    position: relative;
+    transition: color 0.2s ease;
+  }
+  th:hover { color: var(--accent); }
+  th .sort-arrow {
+    display: inline-block;
+    margin-left: 4px;
+    font-size: 10px;
+    opacity: 0.4;
+    transition: opacity 0.2s;
+  }
+  th.sorted .sort-arrow { opacity: 1; color: var(--accent); }
+
+  td {
+    padding: 14px 16px;
+    border-top: 1px solid var(--border);
+    color: var(--text-secondary);
+    vertical-align: middle;
+  }
+
+  tr:hover td {
+    background: rgba(0, 212, 255, 0.03);
+  }
+
+  .row-num {
+    font-family: var(--font-display);
+    font-size: 12px;
+    color: var(--text-muted);
+    width: 36px;
+  }
+
+  .area-tag {
+    font-family: var(--font-display);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--accent);
+    background: var(--accent-dim);
+    padding: 3px 10px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+
+  .severity-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-display);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 4px 12px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+  .severity-badge.critical {
+    color: var(--red);
+    background: var(--red-dim);
+  }
+  .severity-badge.critical .sev-dot {
+    width: 6px; height: 6px;
+    background: var(--red);
+    border-radius: 50%;
+    animation: pulse-dot 1.5s ease-in-out infinite;
+  }
+  .severity-badge.medium {
+    color: var(--amber);
+    background: var(--amber-dim);
+  }
+  .severity-badge.low {
+    color: var(--green);
+    background: var(--green-dim);
+  }
+
+  .status-open {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--amber);
+    background: var(--amber-dim);
+    padding: 3px 10px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  /* ── Recommendations ─────────────────────────────── */
+  .rec-group-label {
+    font-family: var(--font-display);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    margin-top: 32px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .rec-group-label:first-child { margin-top: 0; }
+  .rec-group-label .line {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+  .rec-group-label.quick { color: var(--green); }
+  .rec-group-label.strategic { color: var(--blue); }
+
+  .rec-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 14px;
+  }
+
+  .rec-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 20px 20px 24px;
+    position: relative;
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+                box-shadow 0.3s ease,
+                border-color 0.3s ease;
+    cursor: default;
+  }
+  .rec-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+    border-color: rgba(0, 212, 255, 0.2);
+  }
+  .rec-card.quick-win { border-left: 3px solid var(--green); }
+  .rec-card.strategic-card { border-left: 3px solid var(--blue); }
+
+  .rec-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .rec-number {
+    font-family: var(--font-display);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    background: var(--surface-3);
+    width: 26px;
+    height: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    flex-shrink: 0;
+  }
+
+  .rec-title {
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+    line-height: 1.4;
+  }
+
+  .rec-desc {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.5;
+    margin-bottom: 12px;
+  }
+
+  .rec-meta {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .rec-tag {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+  }
+  .rec-tag.effort-low { color: var(--green); background: var(--green-dim); }
+  .rec-tag.effort-medium { color: var(--amber); background: var(--amber-dim); }
+  .rec-tag.effort-high { color: var(--red); background: var(--red-dim); }
+  .rec-tag.priority-high { color: var(--red); background: var(--red-dim); }
+  .rec-tag.priority-medium { color: var(--amber); background: var(--amber-dim); }
+
+  /* ── Heatmap ─────────────────────────────────────── */
+  .heatmap-container {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 32px;
+  }
+
+  .heatmap-grid-wrapper {
+    display: flex;
+    gap: 0;
+    align-items: stretch;
+  }
+
+  .heatmap-y-label {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    font-family: var(--font-display);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-right: 16px;
+    min-width: 28px;
+  }
+
+  .heatmap-body {
+    flex: 1;
+  }
+
+  .heatmap-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    gap: 4px;
+    aspect-ratio: 1.4;
+    min-height: 260px;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+  }
+
+  .heatmap-cell {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 10px;
+    position: relative;
+    transition: filter 0.2s;
+  }
+  .heatmap-cell:hover { filter: brightness(1.2); }
+
+  .heatmap-cell.cell-red { background: rgba(255, 59, 92, 0.25); border: 1px solid rgba(255, 59, 92, 0.15); }
+  .heatmap-cell.cell-amber { background: rgba(255, 176, 32, 0.2); border: 1px solid rgba(255, 176, 32, 0.12); }
+  .heatmap-cell.cell-yellow { background: rgba(255, 220, 80, 0.15); border: 1px solid rgba(255, 220, 80, 0.1); }
+  .heatmap-cell.cell-green { background: rgba(0, 230, 138, 0.15); border: 1px solid rgba(0, 230, 138, 0.1); }
+  .heatmap-cell.cell-empty { background: rgba(255,255,255,0.02); border: 1px solid var(--border); }
+
+  .hm-dot {
+    font-family: var(--font-display);
+    font-size: 11px;
+    font-weight: 700;
+    width: 26px;
+    height: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    color: #fff;
+    cursor: default;
+    position: relative;
+  }
+  .hm-dot.dot-red { background: var(--red); }
+  .hm-dot.dot-amber { background: var(--amber); color: #1a1a1a; }
+
+  .hm-dot .tooltip {
+    display: none;
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--surface-3);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    font-size: 12px;
+    font-weight: 400;
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    white-space: nowrap;
+    z-index: 100;
+    pointer-events: none;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  }
+  .hm-dot:hover .tooltip { display: block; }
+
+  .heatmap-x-labels {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    margin-top: 10px;
+    text-align: center;
+  }
+  .heatmap-x-labels span {
+    font-family: var(--font-display);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .heatmap-y-labels {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+    padding: 0 12px 0 0;
+    min-width: 56px;
+    text-align: right;
+  }
+  .heatmap-y-labels span {
+    font-family: var(--font-display);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .heatmap-legend {
+    display: flex;
+    gap: 20px;
+    margin-top: 20px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .heatmap-legend .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+
+  /* ── Compliance Tracker ──────────────────────────── */
+  .compliance-grid {
+    display: grid;
+    gap: 18px;
+  }
+
+  .compliance-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+  }
+
+  .compliance-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .compliance-name {
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .compliance-pct {
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .progress-track {
+    width: 100%;
+    height: 8px;
+    background: var(--surface-3);
+    border-radius: 4px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 4px;
+    width: 0;
+    transition: width 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
+  }
+  .progress-fill.fill-cyan {
+    background: linear-gradient(90deg, var(--accent), #00a8cc);
+  }
+  .progress-fill.fill-amber {
+    background: linear-gradient(90deg, var(--amber), #e09600);
+  }
+  .progress-fill.fill-green {
+    background: linear-gradient(90deg, var(--green), #00b870);
+  }
+  .progress-fill.fill-red {
+    background: linear-gradient(90deg, var(--red), #cc2040);
+  }
+
+  .progress-fill::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+    background-size: 200% 100%;
+    animation: shimmer 2.5s ease-in-out infinite;
+  }
+
+  /* ── Footer ──────────────────────────────────────── */
+  .footer {
+    border-top: 1px solid var(--border);
+    padding: 40px 0;
+    margin-top: 64px;
+  }
+
+  .footer-confidential {
+    font-size: 13px;
+    color: var(--text-muted);
+    text-align: center;
+    margin-bottom: 24px;
+    font-style: italic;
+    line-height: 1.6;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .footer-sig {
+    text-align: center;
+    font-family: var(--font-display);
+    font-size: 12px;
+    color: var(--text-secondary);
+    letter-spacing: 0.5px;
+  }
+  .footer-sig .sig-name {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-primary);
+    display: block;
+    margin-bottom: 4px;
+  }
+  .footer-sig .sig-divider {
+    width: 40px;
+    height: 2px;
+    background: var(--accent);
+    margin: 12px auto;
+    border-radius: 1px;
+  }
+
+  /* ── Print Styles ────────────────────────────────── */
+  @media print {
+    body { background: #fff; color: #111; font-size: 11px; }
+    body::before { display: none; }
+    .download-btn { display: none; }
+    .fade-section { opacity: 1 !important; transform: none !important; }
+    .risk-badge { animation: none; box-shadow: none; }
+    .hm-dot .tooltip { display: none !important; }
+    .container { max-width: 100%; padding: 0 12px; }
+    section { margin-bottom: 24px; break-inside: avoid; }
+    .stat-card, .rec-card, .compliance-item, .heatmap-container, .table-wrapper, .summary-text {
+      background: #fff;
+      border-color: #ddd;
+      color: #111;
+    }
+    .stat-card .stat-label, .section-label { color: #555; }
+    .section-title, .report-title, .company-name, .compliance-name, .rec-title { color: #111; }
+    .text-secondary, .meta-line, td, .rec-desc, .footer-confidential { color: #555; }
+    .text-muted, .stat-label, th, .row-num, .footer-sig { color: #777; }
+    thead { background: #f0f0f0; }
+    tr:hover td { background: transparent; }
+    .progress-fill::after { display: none; }
+    .heatmap-cell { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .severity-badge, .area-tag, .status-open, .rec-tag, .risk-badge {
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+  }
+
+  /* ── Responsive ──────────────────────────────────── */
+  @media (max-width: 768px) {
+    .header-top { flex-direction: column; }
+    .rec-grid { grid-template-columns: 1fr; }
+    .heatmap-grid { min-height: 200px; }
+    .stats-grid { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 480px) {
+    .container { padding: 0 16px; }
+    .heatmap-container { padding: 16px; }
+    .heatmap-y-labels { min-width: 40px; }
+    .heatmap-y-labels span { font-size: 9px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- ═══════════════ HEADER ═══════════════ -->
+  <header class="header fade-section" data-delay="0">
+    <div class="header-top">
+      <div>
+        <div class="company-name">NovaTech SaaS</div>
+        <h1 class="report-title">Security Audit Report — Q2 2025</h1>
+        <p class="meta-line">
+          Auditor: Alex Morgan, Security Specialist <span>|</span> June 2025
+        </p>
+      </div>
+      <div style="display:flex; flex-direction:column; align-items:flex-end; gap:12px;">
+        <div class="risk-badge">
+          <span class="dot"></span>
+          HIGH RISK — 62/100
+        </div>
+        <button class="download-btn" onclick="window.print()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Download Report
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ═══════════════ EXECUTIVE SUMMARY ═══════════════ -->
+  <section class="fade-section" data-delay="100">
+    <div class="section-label">01 — Executive Summary</div>
+    <h2 class="section-title">Overall Posture Overview</h2>
+    <div class="stats-grid">
+      <div class="stat-card red">
+        <div class="stat-label">Critical Issues</div>
+        <div class="stat-number" data-target="4">0</div>
+      </div>
+      <div class="stat-card amber">
+        <div class="stat-label">Medium Issues</div>
+        <div class="stat-number" data-target="7">0</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-label">Quick Wins Available</div>
+        <div class="stat-number" data-target="5">0</div>
+      </div>
+    </div>
+    <div class="summary-text">
+      NovaTech's current security posture presents multiple high-severity gaps across access management, data handling, and internal processes. With 4 critical vulnerabilities — including exposed cloud storage, absent multi-factor authentication, and lingering ex-employee access — the organization faces significant risk of account takeover, data breach, and intellectual property loss. Immediate action is recommended on credential hygiene and cloud permission scoping before the next growth phase. A structured remediation plan targeting quick wins first can materially reduce risk within 48 hours.
+    </div>
+  </section>
+
+  <!-- ═══════════════ VULNERABILITIES TABLE ═══════════════ -->
+  <section class="fade-section" data-delay="200">
+    <div class="section-label">02 — Findings</div>
+    <h2 class="section-title">Vulnerability Inventory</h2>
+    <div class="table-wrapper">
+      <div class="table-scroll">
+        <table id="vulnTable">
+          <thead>
+            <tr>
+              <th data-col="id" data-type="num"># <span class="sort-arrow">▲</span></th>
+              <th data-col="area" data-type="str">Area <span class="sort-arrow">▲</span></th>
+              <th data-col="vuln" data-type="str">Vulnerability <span class="sort-arrow">▲</span></th>
+              <th data-col="severity" data-type="sev">Severity <span class="sort-arrow">▲</span></th>
+              <th data-col="impact" data-type="str">Business Impact <span class="sort-arrow">▲</span></th>
+              <th data-col="status" data-type="str">Status <span class="sort-arrow">▲</span></th>
+            </tr>
+          </thead>
+          <tbody id="vulnBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ RECOMMENDATIONS ═══════════════ -->
+  <section class="fade-section" data-delay="300">
+    <div class="section-label">03 — Remediation Plan</div>
+    <h2 class="section-title">Prioritized Recommendations</h2>
+
+    <div class="rec-group-label quick">
+      Quick Wins <span class="line"></span>
+    </div>
+    <div class="rec-grid" id="quickWinsGrid"></div>
+
+    <div class="rec-group-label strategic">
+      Strategic Improvements <span class="line"></span>
+    </div>
+    <div class="rec-grid" id="strategicGrid"></div>
+  </section>
+
+  <!-- ═══════════════ RISK HEATMAP ═══════════════ -->
+  <section class="fade-section" data-delay="400">
+    <div class="section-label">04 — Risk Visualization</div>
+    <h2 class="section-title">Risk Heatmap</h2>
+    <div class="heatmap-container">
+      <div class="heatmap-grid-wrapper">
+        <div class="heatmap-y-labels">
+          <span>High</span>
+          <span>Medium</span>
+          <span>Low</span>
+        </div>
+        <div class="heatmap-body">
+          <div class="heatmap-grid" id="heatmapGrid"></div>
+          <div class="heatmap-x-labels">
+            <span>Low</span>
+            <span>Medium</span>
+            <span>High</span>
+          </div>
+          <div style="text-align:center; margin-top:4px;">
+            <span style="font-family:var(--font-display); font-size:11px; font-weight:600; letter-spacing:2px; text-transform:uppercase; color:var(--text-muted);">Likelihood →</span>
+          </div>
+        </div>
+      </div>
+      <div class="heatmap-legend">
+        <div class="legend-item"><span class="legend-dot" style="background:var(--red);"></span> Critical / High-High</div>
+        <div class="legend-item"><span class="legend-dot" style="background:var(--amber);"></span> Medium Risk</div>
+        <div class="legend-item"><span class="legend-dot" style="background:var(--green);"></span> Low Risk</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ COMPLIANCE GAP TRACKER ═══════════════ -->
+  <section class="fade-section" data-delay="500">
+    <div class="section-label">05 — Compliance Readiness</div>
+    <h2 class="section-title">Compliance Gap Tracker</h2>
+    <div class="compliance-grid" id="complianceGrid"></div>
+  </section>
+
+  <!-- ═══════════════ FOOTER ═══════════════ -->
+  <footer class="footer fade-section" data-delay="600">
+    <p class="footer-confidential">
+      This report is confidential and prepared exclusively for NovaTech SaaS.
+      Redistribution without written consent is prohibited.
+    </p>
+    <div class="footer-sig">
+      <span class="sig-name">Alex Morgan</span>
+      Security Specialist
+      <div class="sig-divider"></div>
+      alex@secureaudit.io <span style="margin:0 6px; color:var(--text-muted);">|</span> June 2025
+    </div>
+  </footer>
+
+</div>
+
+<script>
+  /* ──────────────────────────────────────────────────
+     DATA
+     ────────────────────────────────────────────────── */
+
+  const vulnerabilities = [
+    { id: 1,  area: "Access Control",  vuln: "Shared admin credentials across 6 tools",           severity: "CRITICAL", impact: "Account takeover risk",               status: "Open", likelihood: "High",   businessImpact: "High" },
+    { id: 2,  area: "Cloud (AWS)",     vuln: "S3 buckets with public read access",                 severity: "CRITICAL", impact: "Customer data exposure",              status: "Open", likelihood: "High",   businessImpact: "High" },
+    { id: 3,  area: "Authentication",  vuln: "MFA not enforced on Google Workspace",               severity: "CRITICAL", impact: "Phishing = full email access",        status: "Open", likelihood: "High",   businessImpact: "High" },
+    { id: 4,  area: "GitHub",          vuln: "3 ex-employees still have repo access",              severity: "CRITICAL", impact: "IP theft / sabotage risk",            status: "Open", likelihood: "Medium", businessImpact: "High" },
+    { id: 5,  area: "Slack",           vuln: "Guest users in internal channels",                   severity: "MEDIUM",   impact: "Internal info leakage",               status: "Open", likelihood: "Medium", businessImpact: "Medium" },
+    { id: 6,  area: "Notion",          vuln: "Company wiki publicly indexed by Google",            severity: "MEDIUM",   impact: "Competitor intelligence risk",        status: "Open", likelihood: "Medium", businessImpact: "Medium" },
+    { id: 7,  area: "Stripe",          vuln: "2 users have full admin access (not needed)",        severity: "MEDIUM",   impact: "Unauthorized financial actions",      status: "Open", likelihood: "Low",    businessImpact: "High" },
+    { id: 8,  area: "Offboarding",     vuln: "No formal access revocation process",                severity: "MEDIUM",   impact: "Zombie account accumulation",         status: "Open", likelihood: "High",   businessImpact: "Medium" },
+    { id: 9,  area: "Passwords",       vuln: "No password manager enforced company-wide",          severity: "MEDIUM",   impact: "Weak/reused credentials",             status: "Open", likelihood: "High",   businessImpact: "Medium" },
+    { id: 10, area: "Data Sharing",    vuln: "Customer data shared via unencrypted email",         severity: "MEDIUM",   impact: "GDPR / compliance violation",         status: "Open", likelihood: "Medium", businessImpact: "High" },
+    { id: 11, area: "Incident Response", vuln: "No documented IR plan exists",                     severity: "MEDIUM",   impact: "Slow breach response = more damage",  status: "Open", likelihood: "Low",    businessImpact: "High" }
+  ];
+
+  const quickWins = [
+    { num: 1,  title: "Enforce MFA on Google Workspace",                     desc: "Enable 2-step verification for all users via Google Admin console.",                    effort: "Low",    priority: "High" },
+    { num: 2,  title: "Audit and revoke GitHub access for ex-employees",     desc: "Remove all former team members from repositories and organization.",                    effort: "Low",    priority: "High" },
+    { num: 3,  title: "Set S3 bucket policies to private",                   desc: "Apply bucket-level policies to block all public access on every S3 bucket.",            effort: "Low",    priority: "High" },
+    { num: 4,  title: "Remove shared credentials — assign individual accounts", desc: "Create unique logins per user for every tool; disable shared admin accounts.",        effort: "Low",    priority: "High" },
+    { num: 5,  title: "Move customer data transfers to encrypted channels",  desc: "Replace email attachments with Google Drive links that have expiry and access controls.", effort: "Low",    priority: "Medium" }
+  ];
+
+  const strategic = [
+    { num: 6,  title: "Implement a password manager company-wide",           desc: "Deploy 1Password or Bitwarden with team vaults and enforced complexity policies.",      effort: "Medium", priority: "High" },
+    { num: 7,  title: "Build an offboarding checklist with auto revocation", desc: "Create a repeatable process to deprovision access within 1 hour of departure.",         effort: "Medium", priority: "High" },
+    { num: 8,  title: "Restrict Stripe admin roles — least privilege",       desc: "Downgrade most users to Analyst or Developer roles; keep full admin for 1–2 people.",   effort: "Low",    priority: "Medium" },
+    { num: 9,  title: "Make Notion workspace private; use share links",      desc: "Switch workspace visibility to private; share individual pages via time-limited links.", effort: "Low",    priority: "Medium" },
+    { num: 10, title: "Draft a basic Incident Response runbook",             desc: "Define roles, escalation paths, and communication templates for breach scenarios.",      effort: "High",   priority: "Medium" },
+    { num: 11, title: "Begin SOC 2 readiness — assign compliance owner",     desc: "Designate an internal lead to map controls and engage an auditor for Type I.",           effort: "High",   priority: "Medium" }
+  ];
+
+  /* Heatmap: [row (0=High impact, 1=Med, 2=Low), col (0=Low likelihood, 1=Med, 2=High)] */
+  const heatmapData = [
+    { id: 1,  row: 0, col: 2, sev: "critical" },
+    { id: 2,  row: 0, col: 2, sev: "critical" },
+    { id: 3,  row: 0, col: 2, sev: "critical" },
+    { id: 4,  row: 0, col: 1, sev: "critical" },
+    { id: 5,  row: 1, col: 1, sev: "medium" },
+    { id: 6,  row: 1, col: 1, sev: "medium" },
+    { id: 7,  row: 0, col: 0, sev: "medium" },
+    { id: 8,  row: 1, col: 2, sev: "medium" },
+    { id: 9,  row: 1, col: 2, sev: "medium" },
+    { id: 10, row: 0, col: 1, sev: "medium" },
+    { id: 11, row: 0, col: 0, sev: "medium" }
+  ];
+
+  const complianceData = [
+    { name: "SOC 2 Type I Readiness",     pct: 38, color: "fill-cyan" },
+    { name: "ISO 27001 Alignment",        pct: 22, color: "fill-red" },
+    { name: "GDPR Basics",                pct: 55, color: "fill-amber" },
+    { name: "Internal Policy Coverage",   pct: 30, color: "fill-cyan" }
+  ];
+
+  /* ──────────────────────────────────────────────────
+     RENDER — Vulnerabilities Table
+     ────────────────────────────────────────────────── */
+
+  const sevOrder = { "CRITICAL": 0, "MEDIUM": 1, "LOW": 2 };
+
+  function renderTable(data) {
+    const tbody = document.getElementById('vulnBody');
+    tbody.innerHTML = data.map(v => {
+      const sevClass = v.severity.toLowerCase();
+      const sevDot = sevClass === 'critical' ? '<span class="sev-dot"></span>' : '';
+      return `<tr>
+        <td class="row-num">${String(v.id).padStart(2, '0')}</td>
+        <td><span class="area-tag">${v.area}</span></td>
+        <td style="color:var(--text-primary); font-weight:500; min-width:240px;">${v.vuln}</td>
+        <td><span class="severity-badge ${sevClass}">${sevDot}${v.severity}</span></td>
+        <td>${v.impact}</td>
+        <td><span class="status-open">${v.status}</span></td>
+      </tr>`;
+    }).join('');
+  }
+
+  renderTable(vulnerabilities);
+
+  /* Sortable columns */
+  let currentSort = { col: null, asc: true };
+
+  document.querySelectorAll('#vulnTable th').forEach(th => {
+    th.addEventListener('click', () => {
+      const col = th.dataset.col;
+      const type = th.dataset.type;
+      const asc = currentSort.col === col ? !currentSort.asc : true;
+      currentSort = { col, asc };
+
+      document.querySelectorAll('#vulnTable th').forEach(h => h.classList.remove('sorted'));
+      th.classList.add('sorted');
+      th.querySelector('.sort-arrow').textContent = asc ? '▲' : '▼';
+
+      const sorted = [...vulnerabilities].sort((a, b) => {
+        let va = a[col], vb = b[col];
+        if (type === 'num') return asc ? va - vb : vb - va;
+        if (type === 'sev') return asc ? sevOrder[va] - sevOrder[vb] : sevOrder[vb] - sevOrder[va];
+        return asc ? String(va).localeCompare(String(vb)) : String(vb).localeCompare(String(va));
+      });
+      renderTable(sorted);
+    });
+  });
+
+  /* ──────────────────────────────────────────────────
+     RENDER — Recommendations
+     ────────────────────────────────────────────────── */
+
+  function renderRecs(data, containerId, type) {
+    const grid = document.getElementById(containerId);
+    grid.innerHTML = data.map(r => {
+      const effortClass = 'effort-' + r.effort.toLowerCase();
+      const priorityClass = 'priority-' + r.priority.toLowerCase();
+      const cardClass = type === 'quick' ? 'quick-win' : 'strategic-card';
+      return `<div class="rec-card ${cardClass}">
+        <div class="rec-header">
+          <span class="rec-number">${String(r.num).padStart(2, '0')}</span>
+          <span class="rec-title">${r.title}</span>
+        </div>
+        <p class="rec-desc">${r.desc}</p>
+        <div class="rec-meta">
+          <span class="rec-tag ${effortClass}">Effort: ${r.effort}</span>
+          <span class="rec-tag ${priorityClass}">Priority: ${r.priority}</span>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  renderRecs(quickWins, 'quickWinsGrid', 'quick');
+  renderRecs(strategic, 'strategicGrid', 'strategic');
+
+  /* ──────────────────────────────────────────────────
+     RENDER — Heatmap
+     ────────────────────────────────────────────────── */
+
+  (function renderHeatmap() {
+    const grid = document.getElementById('heatmapGrid');
+    /* Cell color logic: row=impact (0=high), col=likelihood (0=low) */
+    function cellColor(r, c) {
+      const risk = (2 - r) + c; /* 0-4 scale: low risk to high risk */
+      if (risk >= 3) return 'cell-red';
+      if (risk >= 2) return 'cell-amber';
+      if (risk >= 1) return 'cell-yellow';
+      return 'cell-green';
+    }
+
+    /* Build cells row by row (top = high impact) */
+    let html = '';
+    for (let r = 0; r < 3; r++) {
+      for (let c = 0; c < 3; c++) {
+        const items = heatmapData.filter(d => d.row === r && d.col === c);
+        const color = cellColor(r, c);
+        html += `<div class="heatmap-cell ${color}">`;
+        items.forEach(item => {
+          const vuln = vulnerabilities.find(v => v.id === item.id);
+          const dotClass = item.sev === 'critical' ? 'dot-red' : 'dot-amber';
+          html += `<span class="hm-dot ${dotClass}">${item.id}<span class="tooltip">#${item.id} — ${vuln.area}: ${vuln.vuln}</span></span>`;
+        });
+        html += '</div>';
+      }
+    }
+    grid.innerHTML = html;
+  })();
+
+  /* ──────────────────────────────────────────────────
+     RENDER — Compliance Tracker
+     ────────────────────────────────────────────────── */
+
+  (function renderCompliance() {
+    const grid = document.getElementById('complianceGrid');
+    grid.innerHTML = complianceData.map(c => `
+      <div class="compliance-item">
+        <div class="compliance-header">
+          <span class="compliance-name">${c.name}</span>
+          <span class="compliance-pct" data-pct="${c.pct}">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill ${c.color}" data-width="${c.pct}"></div>
+        </div>
+      </div>
+    `).join('');
+  })();
+
+  /* ──────────────────────────────────────────────────
+     ANIMATIONS
+     ────────────────────────────────────────────────── */
+
+  /* Intersection Observer for fade-in sections */
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const delay = parseInt(entry.target.dataset.delay) || 0;
+        setTimeout(() => {
+          entry.target.classList.add('visible');
+        }, delay);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.08 });
+
+  document.querySelectorAll('.fade-section').forEach(el => observer.observe(el));
+
+  /* Animated number counters */
+  function animateCounters() {
+    document.querySelectorAll('.stat-number[data-target]').forEach(el => {
+      const target = parseInt(el.dataset.target);
+      const duration = 1200;
+      const start = performance.now();
+      function tick(now) {
+        const elapsed = now - start;
+        const progress = Math.min(elapsed / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        el.textContent = Math.round(eased * target);
+        if (progress < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    });
+  }
+
+  /* Animated progress bars */
+  function animateProgressBars() {
+    document.querySelectorAll('.progress-fill[data-width]').forEach(el => {
+      setTimeout(() => {
+        el.style.width = el.dataset.width + '%';
+      }, 200);
+    });
+    document.querySelectorAll('.compliance-pct[data-pct]').forEach(el => {
+      const target = parseInt(el.dataset.pct);
+      const duration = 1400;
+      const start = performance.now();
+      function tick(now) {
+        const elapsed = now - start;
+        const progress = Math.min(elapsed / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        el.textContent = Math.round(eased * target) + '%';
+        if (progress < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    });
+  }
+
+  /* Trigger animations when sections become visible */
+  const animObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        if (entry.target.querySelector('.stat-number')) animateCounters();
+        if (entry.target.querySelector('.progress-fill')) animateProgressBars();
+        animObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.2 });
+
+  document.querySelectorAll('.fade-section').forEach(el => animObserver.observe(el));
+</script>
+
+</body>
+</html>
